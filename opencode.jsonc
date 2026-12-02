@@ -1,0 +1,33 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Always load the durable project memory into context.
+  "instructions": ["docs/memory/CORE.md"],
+
+  // Conservative posture: reads/edits are normal, shell asks, known
+  // destructive commands are blocked. Last matching rule wins.
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+
+    // Routine read-only git inspection is safe.
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+
+    // Never run these without a human in the loop.
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "Remove-Item * -Recurse*", "effect": "deny" },
+
+    // Anything outside this project needs approval.
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+
+    // Secrets stay behind a prompt.
+    { "action": "read", "resource": "*.env*", "effect": "ask" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "edit", "resource": "*.env*", "effect": "ask" }
+  ]
+}
